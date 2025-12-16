@@ -55,7 +55,7 @@ export default function TabLayout() {
             <Tabs.Screen
                 name="map"
                 options={{
-                    tabBarIcon: ({ color, size }) => <Ionicons name="map-outline" size={28} color={color} />,
+                    tabBarIcon: ({ color, size }) => <Ionicons name="map-outline" size={28} color={color} style={{ bottom: -14 }} />,
                 }}
             />
         </Tabs>
