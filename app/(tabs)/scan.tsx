@@ -5,15 +5,12 @@ import {
     StyleSheet,
     TouchableOpacity,
     Dimensions,
-    Platform,
     StatusBar,
     SafeAreaView,
     Alert,
-    ActivityIndicator,
 } from 'react-native';
 import { verifyProduct } from '../../api/spazaBrain';
 import { CameraView, useCameraPermissions, CameraViewRef } from 'expo-camera';
-import { BlurView } from 'expo-blur';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import Animated, {
@@ -23,15 +20,14 @@ import Animated, {
     withTiming,
     withSequence,
     Easing,
-    FadeIn,
-    FadeOut,
     interpolate,
 } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
+
+import ScanControls from '../../components/ScanControls';
+import ScanStatus from '../../components/ScanStatus';
 
 // --- Constants & Config ---
 const SCREEN_WIDTH = Dimensions.get('window').width;
-const SCREEN_HEIGHT = Dimensions.get('window').height;
 
 const COLORS = {
     SURGICAL_WHITE: '#FFFFFF',
@@ -55,7 +51,7 @@ export default function ScanVerifyScreen() {
     const [scanState, setScanState] = useState<ScanState>('BARCODE_MODE');
     const [flashMode, setFlashMode] = useState<'off' | 'on'>('off');
     const [scannedBarcode, setScannedBarcode] = useState<string | null>(null);
-    const cameraRef = useRef<CameraViewRef>(null);
+    const cameraRef = useRef<any>(null);
 
     // --- Animation Values ---
     const reticleWidth = useSharedValue(RETICLE_SIZE_A);
@@ -209,12 +205,12 @@ export default function ScanVerifyScreen() {
             <SafeAreaView style={styles.uiLayer}>
 
                 {/* Top Controls */}
-                <View style={styles.topControls}>
-                    <GlassButton icon="flash" onPress={toggleFlash} active={flashMode === 'on'} />
-                    {scanState === 'PRODUCT_MODE' && (
-                        <GlassButton icon="refresh" onPress={resetScan} />
-                    )}
-                </View>
+                <ScanControls
+                    flashMode={flashMode}
+                    onToggleFlash={toggleFlash}
+                    scanState={scanState}
+                    onResetScan={resetScan}
+                />
 
                 {/* Reticle Area */}
                 <View style={styles.reticleContainer}>
@@ -231,46 +227,15 @@ export default function ScanVerifyScreen() {
                 </View>
 
                 {/* Bottom Status & Actions */}
-                <View style={styles.bottomContainer}>
-                    <Text style={styles.statusText}>
-                        {scanState === 'BARCODE_MODE' && 'SCAN BARCODE'}
-                        {scanState === 'TRANSITIONING' && 'ACQUIRING...'}
-                        {scanState === 'PRODUCT_MODE' && 'FLIP TO FRONT & SNAP'}
-                        {scanState === 'ANALYZING' && 'ANALYZING...'}
-                    </Text>
-
-                    {/* Shutter Button (Only in Product Mode) */}
-                    {scanState === 'PRODUCT_MODE' && (
-                        <Animated.View entering={FadeIn.duration(300)} exiting={FadeOut.duration(200)}>
-                            <TouchableOpacity
-                                activeOpacity={0.8}
-                                onPress={handleCapture}
-                                style={styles.shutterButtonOuter}
-                            >
-                                <View style={styles.shutterButtonInner} />
-                            </TouchableOpacity>
-                        </Animated.View>
-                    )}
-
-                    {/* Loading Spinner */}
-                    {scanState === 'ANALYZING' && (
-                        <ActivityIndicator size="large" color={COLORS.ALERT_YELLOW} />
-                    )}
-                </View>
+                <ScanStatus
+                    scanState={scanState}
+                    onCapture={handleCapture}
+                />
 
             </SafeAreaView>
         </View>
     );
 }
-
-// --- Sub-components ---
-
-const GlassButton = ({ icon, onPress, active }: { icon: any, onPress: () => void, active?: boolean }) => (
-    <TouchableOpacity onPress={onPress} style={[styles.glassButton, active && styles.glassButtonActive]}>
-        <BlurView intensity={20} tint="light" style={StyleSheet.absoluteFill} />
-        <Ionicons name={icon} size={20} color={active ? COLORS.ALERT_YELLOW : COLORS.SURGICAL_WHITE} />
-    </TouchableOpacity>
-);
 
 // --- Styles ---
 const styles = StyleSheet.create({
@@ -281,12 +246,6 @@ const styles = StyleSheet.create({
     uiLayer: {
         flex: 1,
         justifyContent: 'space-between',
-    },
-    topControls: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        paddingHorizontal: 24,
-        paddingTop: 16,
     },
     glassButton: {
         width: 48,
@@ -299,13 +258,15 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: COLORS.GLASS_BORDER,
     },
-    glassButtonActive: {
-        borderColor: COLORS.ALERT_YELLOW,
-        backgroundColor: 'rgba(250, 204, 21, 0.2)',
-    },
     buttonText: {
         color: COLORS.SURGICAL_WHITE,
         fontWeight: '600',
+    },
+    statusText: {
+        color: COLORS.SURGICAL_WHITE,
+        fontSize: 16,
+        marginBottom: 20,
+        fontWeight: 'bold',
     },
 
     // Reticle
@@ -342,40 +303,5 @@ const styles = StyleSheet.create({
         shadowOffset: { width: 0, height: 0 },
         shadowOpacity: 1,
         shadowRadius: 8,
-    },
-
-    // Bottom
-    bottomContainer: {
-        alignItems: 'center',
-        paddingBottom: 50,
-        height: 150,
-        justifyContent: 'flex-end',
-    },
-    statusText: {
-        color: COLORS.SURGICAL_WHITE,
-        fontSize: 16,
-        fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace', // Monospaced for "Hardware" feel
-        marginBottom: 20,
-        letterSpacing: 1,
-        fontWeight: 'bold',
-        textShadowColor: 'rgba(0,0,0,0.8)',
-        textShadowOffset: { width: 0, height: 1 },
-        textShadowRadius: 2,
-    },
-    shutterButtonOuter: {
-        width: 80,
-        height: 80,
-        borderRadius: 40,
-        borderWidth: 4,
-        borderColor: COLORS.SURGICAL_WHITE,
-        justifyContent: 'center',
-        alignItems: 'center',
-        backgroundColor: 'rgba(0,0,0,0.2)',
-    },
-    shutterButtonInner: {
-        width: 64,
-        height: 64,
-        borderRadius: 32,
-        backgroundColor: COLORS.SURGICAL_WHITE,
     },
 });

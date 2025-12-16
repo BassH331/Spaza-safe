@@ -33,7 +33,7 @@ export default function TabLayout() {
             <Tabs.Screen
                 name="history"
                 options={{
-                    tabBarIcon: ({ color, size }) => <Ionicons name="time-outline" size={28} color={color} />,
+                    tabBarIcon: ({ color, size }) => <Ionicons name="time-outline" size={28} color={color} style={{ bottom: -14 }} />,
                 }}
             />
             <Tabs.Screen
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
         backgroundColor: COLORS.SURGICAL_WHITE,
         justifyContent: 'center',
         alignItems: 'center',
-        marginBottom: 20, // Float up
+        marginBottom: -10, // Float up
         shadowColor: COLORS.SURGICAL_WHITE,
         shadowOffset: { width: 0, height: 0 },
         shadowOpacity: 0.3,
