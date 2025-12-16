@@ -5,27 +5,22 @@ import { COLORS } from '../constants/Theme';
 
 interface ResultHeaderProps {
     verdict: string;
-    productName: string;
-    isAuthentic: boolean;
-    isSuspicious: boolean;
+    subtitle?: string;
+    color: string;
+    icon: keyof typeof Ionicons.glyphMap;
 }
 
-export default function ResultHeader({ verdict, productName, isAuthentic, isSuspicious }: ResultHeaderProps) {
+export default function ResultHeader({ verdict, subtitle, color, icon }: ResultHeaderProps) {
     return (
-        <View style={[
-            styles.header,
-            { backgroundColor: isAuthentic ? COLORS.EMERALD_SIGNAL : (isSuspicious ? COLORS.TERMINAL_RED : COLORS.DEEP_MATTE_CHARCOAL) }
-        ]}>
+        <View style={[styles.header, { backgroundColor: color }]}>
             <View style={styles.headerContent}>
-                <Ionicons
-                    name={isAuthentic ? "checkmark-circle" : (isSuspicious ? "alert-circle" : "help-circle")}
-                    size={64}
-                    color={COLORS.SURGICAL_WHITE}
-                />
-                <Text style={styles.verdictTitle}>
-                    {isAuthentic ? "VERIFIED AUTHENTIC" : (isSuspicious ? "POTENTIAL FAKE" : "UNKNOWN STATUS")}
-                </Text>
-                <Text style={styles.verdictSubtitle}>{productName}</Text>
+                <View style={styles.iconContainer}>
+                    <Ionicons name={icon} size={56} color={COLORS.SURGICAL_WHITE} />
+                </View>
+                <Text style={styles.verdictTitle}>{verdict}</Text>
+                {subtitle ? (
+                    <Text style={styles.verdictSubtitle}>{subtitle}</Text>
+                ) : null}
             </View>
         </View>
     );
@@ -33,30 +28,39 @@ export default function ResultHeader({ verdict, productName, isAuthentic, isSusp
 
 const styles = StyleSheet.create({
     header: {
-        height: '30%',
+        paddingVertical: 50,
+        paddingHorizontal: 24,
         justifyContent: 'center',
         alignItems: 'center',
-        borderBottomLeftRadius: 40,
-        borderBottomRightRadius: 40,
-        paddingTop: 40,
+        borderBottomLeftRadius: 32,
+        borderBottomRightRadius: 32,
     },
     headerContent: {
         alignItems: 'center',
-        gap: 10,
-        paddingHorizontal: 20,
+        gap: 12,
+    },
+    iconContainer: {
+        width: 90,
+        height: 90,
+        borderRadius: 45,
+        backgroundColor: 'rgba(255,255,255,0.2)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 8,
     },
     verdictTitle: {
         color: COLORS.SURGICAL_WHITE,
-        fontSize: 22,
-        fontWeight: '900',
-        letterSpacing: 1,
+        fontSize: 20,
+        fontWeight: '800',
+        letterSpacing: 0.5,
         textAlign: 'center',
+        maxWidth: '90%',
     },
     verdictSubtitle: {
-        color: 'rgba(255,255,255,0.8)',
+        color: 'rgba(255,255,255,0.85)',
         fontSize: 14,
-        fontWeight: '600',
-        letterSpacing: 1,
+        fontWeight: '500',
         textAlign: 'center',
+        maxWidth: '80%',
     },
 });

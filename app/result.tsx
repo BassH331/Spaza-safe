@@ -1,14 +1,17 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 
-import { COLORS, GLASS_STYLES } from '../constants/Theme';
-import { VerificationResponse, getMasterImageUrl } from '../api/spazaBrain';
+import { COLORS } from '../constants/Theme';
+import { VerificationResponse } from '../api/spazaBrain';
 
 import ResultHeader from '../components/ResultHeader';
 import VisualEvidence from '../components/VisualEvidence';
 import ResultDataGrid from '../components/ResultDataGrid';
 import ResultActions from '../components/ResultActions';
+import ActionSteps from '../components/ActionSteps';
+import ImageQualityWarning from '../components/ImageQualityWarning';
 
 export default function ResultScreen() {
     const router = useRouter();
@@ -27,62 +30,86 @@ export default function ResultScreen() {
         console.error("Failed to parse result:", e);
     }
 
-    const verdict = result?.verdict || 'UNKNOWN';
-    const isAuthentic = verdict === 'SAFE';
-    const isSuspicious = verdict === 'WARNING' || verdict === 'DANGER';
+    // Extract UI properties
+    const verdict = result?.ui?.title || 'UNKNOWN STATUS';
+    const color = result?.ui?.color || COLORS.DEEP_MATTE_CHARCOAL;
+    const message = result?.ui?.message || '';
+    const steps = result?.ui?.steps || [];
 
-    const displayScore = result?.confidence_score ? `${result.confidence_score.toFixed(1)}%` : 'N/A';
-    const displayMessage = result?.message || '';
-    const productName = result?.product_details?.product_name || 'Unknown Product';
-    const masterImageUrl = getMasterImageUrl(result?.master_image_url);
+    // Extract data
+    const forensicData = result?.data;
+    const imageQuality = result?.image_quality;
+    const requestId = result?.request_id || 'N/A';
+
+    // Determine icon based on status color
+    let icon: keyof typeof Ionicons.glyphMap = 'help-circle';
+    if (color === '#34C759') icon = 'checkmark-circle';
+    else if (color === '#FF9500') icon = 'alert-circle';
+    else if (color === '#FF3B30') icon = 'close-circle';
+
+    // Determine if result is not-ok for report button
+    const isSuspicious = color !== '#34C759';
 
     const handleScanNext = () => {
         router.back();
     };
 
     const handleReport = () => {
-        Alert.alert("Report Submitted", "Thank you for flagging this item. It has been sent for manual review.");
+        Alert.alert(
+            "Report Submitted",
+            "Thank you for flagging this item. Request ID: " + requestId,
+            [{ text: "OK" }]
+        );
     };
 
     return (
         <View style={styles.container}>
-            {/* Dynamic Header */}
-            <ResultHeader
-                verdict={verdict}
-                productName={productName}
-                isAuthentic={isAuthentic}
-                isSuspicious={isSuspicious}
-            />
-
-            {/* Content Body */}
-            <ScrollView style={styles.body} contentContainerStyle={{ paddingBottom: 40 }}>
-
-                {/* Visual Evidence Analysis */}
-                <VisualEvidence
-                    userImageUri={userImageUri}
-                    masterImageUrl={masterImageUrl}
-                />
-
-                {/* Data Grid */}
-                <ResultDataGrid
-                    displayScore={displayScore}
+            <ScrollView
+                style={styles.body}
+                contentContainerStyle={styles.scrollContent}
+                showsVerticalScrollIndicator={false}
+            >
+                {/* Dynamic Header */}
+                <ResultHeader
                     verdict={verdict}
-                    isAuthentic={isAuthentic}
-                    isSuspicious={isSuspicious}
+                    subtitle={`Request: ${requestId.slice(0, 8)}...`}
+                    color={color}
+                    icon={icon}
                 />
 
-                {displayMessage ? (
-                    <View style={[styles.messageBox, GLASS_STYLES.glassPanel]}>
-                        <Text style={styles.messageText}>{displayMessage}</Text>
-                    </View>
-                ) : null}
+                <View style={styles.content}>
+                    {/* Image Quality Warning (if any issues) */}
+                    <ImageQualityWarning imageQuality={imageQuality} />
 
-                {/* Actions */}
-                <ResultActions
-                    onScanNext={handleScanNext}
-                    onReport={handleReport}
-                    isSuspicious={isSuspicious}
-                />
+                    {/* User's Scanned Image */}
+                    <VisualEvidence userImageUri={userImageUri} />
+
+                    {/* Forensic Analysis Scores */}
+                    <ResultDataGrid data={forensicData} color={color} />
+
+                    {/* Main Message */}
+                    {message ? (
+                        <View style={[styles.messageBox, { borderColor: color }]}>
+                            <Ionicons
+                                name="information-circle"
+                                size={24}
+                                color={color}
+                                style={{ marginBottom: 8 }}
+                            />
+                            <Text style={styles.messageText}>{message}</Text>
+                        </View>
+                    ) : null}
+
+                    {/* Action Steps from Advisory Engine */}
+                    <ActionSteps steps={steps} color={color} />
+
+                    {/* Action Buttons */}
+                    <ResultActions
+                        onScanNext={handleScanNext}
+                        onReport={handleReport}
+                        isSuspicious={isSuspicious}
+                    />
+                </View>
             </ScrollView>
         </View>
     );
@@ -95,19 +122,26 @@ const styles = StyleSheet.create({
     },
     body: {
         flex: 1,
+    },
+    scrollContent: {
+        paddingBottom: 40,
+    },
+    content: {
         padding: 24,
-        marginTop: -30, // Overlap header
     },
     messageBox: {
-        padding: 16,
-        borderRadius: 12,
+        padding: 20,
+        borderRadius: 16,
         marginBottom: 24,
         backgroundColor: 'rgba(255,255,255,0.05)',
+        borderWidth: 1,
+        alignItems: 'center',
     },
     messageText: {
         color: COLORS.SURGICAL_WHITE,
-        fontSize: 14,
+        fontSize: 15,
         textAlign: 'center',
-        lineHeight: 20,
+        lineHeight: 22,
+        fontWeight: '500',
     },
 });

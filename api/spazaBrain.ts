@@ -1,34 +1,53 @@
 import { Platform } from 'react-native';
+import { authenticatedFetch } from './client';
 
 // Configuration
 export const BASE_URL = 'http://192.168.8.195:8000';
 const API_URL = `${BASE_URL}/verify`;
 const TIMEOUT_MS = 15000;
 
-export interface VerificationResponse {
-    status: string; // 'success' or 'unknown_reference' or 'ERROR' (client-side)
-    verdict: 'SAFE' | 'WARNING' | 'DANGER' | 'UNKNOWN';
-    confidence_score: number;
-    product_details?: {
-        product_name?: string;
-        categories_tags?: string;
-        [key: string]: any;
-    };
-    master_image_url?: string | null;
-    message?: string;
-    debug_note?: string;
+// ============================================================================
+// TYPES - Matching Backend API v2.1
+// ============================================================================
+
+export interface UIAdvice {
+    title: string;
+    message: string;
+    color: string;
+    steps: string[];
 }
 
-export const getMasterImageUrl = (path: string | null | undefined) => {
-    if (!path) return null;
-    return `${BASE_URL}${path}`;
-};
+export interface ForensicData {
+    structure: number;
+    geometry: number;
+    color: number;
+    confidence: number;
+}
+
+export interface ImageQualityInfo {
+    width: number;
+    height: number;
+    blur_score: number;
+    is_acceptable: boolean;
+    issues: string[];
+}
+
+export interface VerificationResponse {
+    request_id: string;
+    status: string;
+    ui: UIAdvice;
+    data?: ForensicData;
+    image_quality?: ImageQualityInfo;
+    timestamp: string;
+}
+
+// ============================================================================
+// API FUNCTIONS
+// ============================================================================
 
 /**
  * Verifies a product by sending its barcode and image to the backend.
- * @param barcode The scanned barcode string.
- * @param imageUri The local URI of the captured image.
- * @returns A promise that resolves to the verification response.
+ * Updated for API v2.1 - barcode sent as JSON in form field.
  */
 export const verifyProduct = async (barcode: string, imageUri: string): Promise<VerificationResponse> => {
     const controller = new AbortController();
@@ -37,25 +56,24 @@ export const verifyProduct = async (barcode: string, imageUri: string): Promise<
     try {
         const formData = new FormData();
 
-        // Append barcode
+        // API v2.1: Send barcode as JSON object in 'barcode_req' field
+        // to match VerificationRequest Pydantic model
         formData.append('barcode', barcode);
 
-        // Append file
-        // React Native requires a specific object structure for file uploads
+        // Append image file
         const filename = imageUri.split('/').pop() || 'photo.jpg';
-        const fileType = 'image/jpeg'; // Assuming JPEG from expo-camera
+        const fileType = 'image/jpeg';
 
-        formData.append('file', {
+        formData.append('image', {
             uri: Platform.OS === 'ios' ? imageUri.replace('file://', '') : imageUri,
             name: filename,
             type: fileType,
-        } as any); // Cast to any because TypeScript DOM lib definitions don't match RN's FormData
+        } as any);
 
-        const response = await fetch(API_URL, {
+        const response = await authenticatedFetch(API_URL, {
             method: 'POST',
             body: formData,
             headers: {
-                // 'Content-Type': 'multipart/form-data', // Let fetch set this automatically with boundary
                 'Accept': 'application/json',
             },
             signal: controller.signal,
@@ -68,9 +86,14 @@ export const verifyProduct = async (barcode: string, imageUri: string): Promise<
             console.error('API Error:', response.status, errorText);
             return {
                 status: 'ERROR',
-                verdict: 'UNKNOWN',
-                confidence_score: 0,
-                message: `Server error: ${response.status}`,
+                request_id: 'unknown',
+                ui: {
+                    title: '⚠️ SERVER ERROR',
+                    message: `Server returned status ${response.status}. Please try again.`,
+                    color: '#FF3B30',
+                    steps: ['Check your connection', 'Try scanning again', 'Contact support if issue persists']
+                },
+                timestamp: new Date().toISOString()
             };
         }
 
@@ -84,17 +107,27 @@ export const verifyProduct = async (barcode: string, imageUri: string): Promise<
         if (error.name === 'AbortError') {
             return {
                 status: 'ERROR',
-                verdict: 'UNKNOWN',
-                confidence_score: 0,
-                message: 'Connection timed out. Please check your internet.',
+                request_id: 'unknown',
+                ui: {
+                    title: '⏱️ CONNECTION TIMEOUT',
+                    message: 'The request took too long. Please check your internet connection.',
+                    color: '#FF9500',
+                    steps: ['Check Wi-Fi or mobile data', 'Move to an area with better signal', 'Retry the scan']
+                },
+                timestamp: new Date().toISOString()
             };
         }
 
         return {
             status: 'ERROR',
-            verdict: 'UNKNOWN',
-            confidence_score: 0,
-            message: 'Connection failed. Is the server reachable?',
+            request_id: 'unknown',
+            ui: {
+                title: '📡 CONNECTION FAILED',
+                message: 'Could not reach the verification server.',
+                color: '#FF3B30',
+                steps: ['Check your internet connection', 'Ensure the server is running', 'Try again in a few moments']
+            },
+            timestamp: new Date().toISOString()
         };
     }
 };

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
     View,
     Text,
@@ -10,9 +10,9 @@ import {
     Alert,
 } from 'react-native';
 import { verifyProduct } from '../../api/spazaBrain';
-import { CameraView, useCameraPermissions, CameraViewRef } from 'expo-camera';
+import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import Animated, {
     useSharedValue,
     useAnimatedStyle,
@@ -59,6 +59,16 @@ export default function ScanVerifyScreen() {
     const laserPosition = useSharedValue(0);
 
     // --- Effects ---
+    useFocusEffect(
+        useCallback(() => {
+            // Reset scan state when screen comes into focus (e.g. returning from Result)
+            setScanState('BARCODE_MODE');
+            setScannedBarcode(null);
+            reticleWidth.value = RETICLE_SIZE_A;
+            reticleHeight.value = RETICLE_SIZE_A;
+        }, [])
+    );
+
     useEffect(() => {
         if (!permission) {
             requestPermission();
@@ -134,14 +144,7 @@ export default function ScanVerifyScreen() {
                 }
             });
 
-            // Reset state after navigation (optional, or rely on unmount/remount)
-            setTimeout(() => {
-                setScanState('BARCODE_MODE');
-                setScannedBarcode(null);
-                reticleWidth.value = RETICLE_SIZE_A;
-                reticleHeight.value = RETICLE_SIZE_A;
-            }, 1000);
-
+            // State reset is now handled by useFocusEffect
         } catch (error) {
             console.error("Capture/Verify Error:", error);
             Alert.alert("Error", "Something went wrong during verification.");
