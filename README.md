@@ -1,4 +1,4 @@
-<![CDATA[<div align="center">
+<div align="center">
 
 # 🛡️ SpazaSafe
 
@@ -9,7 +9,7 @@
 
 **Scan. Verify. Protect.**
 
-[Download Beta APK]https://github.com/BassH331/spazasafe-app
+[Download Beta APK](https://github.com/BassH331/spazasafe-app)
 
 </div>
 
@@ -38,9 +38,7 @@ SpazaSafe is a **mobile application** that enables instant product verification 
 
 ### Simple User Experience
 
-```
-📱 Scan → 📸 Capture → ✅ Verdict
-```
+> 📱 Scan → 📸 Capture → ✅ Verdict
 
 In seconds, users receive a clear verdict on whether a product appears authentic, with guidance on next steps.
 
@@ -65,7 +63,7 @@ SpazaSafe is in **active beta testing**.
 |-----------|--------|
 | Core App Development | ✅ Complete |
 | Backend Infrastructure | ✅ Operational |
-| Product Database | ✅ Growing (thousands of SKUs) |
+| Product Database | ✅ Growing |
 | Android Beta | ✅ Available |
 | Community Testing | 🟡 In Progress |
 
@@ -86,7 +84,8 @@ Our goal is to create a **community-powered verification network** that:
 
 **Download the Android APK:**
 
-> https://github.com/BassH331/spazasafe-app
+👉 [github.com/BassH331/spazasafe-app](https://github.com/BassH331/spazasafe-app)
+
 We're looking for feedback from:
 - Spaza shop owners
 - Community health workers
@@ -118,4 +117,3 @@ SpazaSafe and its underlying technology are proprietary. The verification method
 *Protecting communities, one scan at a time.*
 
 </div>
-]]>
