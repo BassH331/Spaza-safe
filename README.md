@@ -86,8 +86,7 @@ Our goal is to create a **community-powered verification network** that:
 
 **Download the Android APK:**
 
-> https://expo.dev/accounts/bassh331/projects/spaza-safe/builds/394074a3-e891-4a00-9726-6fae0ad1e7c3
-
+> https://github.com/BassH331/spazasafe-app
 We're looking for feedback from:
 - Spaza shop owners
 - Community health workers
