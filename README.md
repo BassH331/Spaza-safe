@@ -9,7 +9,7 @@
 
 **Scan. Verify. Protect.**
 
-[Download Beta APK](https://expo.dev/accounts/bassh331/projects/spaza-safe/builds/394074a3-e891-4a00-9726-6fae0ad1e7c3)
+[Download Beta APK]https://github.com/BassH331/spazasafe-app
 
 </div>
 
