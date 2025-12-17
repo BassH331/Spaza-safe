@@ -4,7 +4,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 
 import { COLORS } from '../constants/Theme';
-import { VerificationResponse } from '../api/spazaBrain';
+import { VerificationResponse, BASE_URL } from '../api/spazaBrain';
 
 import ResultHeader from '../components/ResultHeader';
 import VisualEvidence from '../components/VisualEvidence';
@@ -40,6 +40,11 @@ export default function ResultScreen() {
     const forensicData = result?.data;
     const imageQuality = result?.image_quality;
     const requestId = result?.request_id || 'N/A';
+
+    // Construct full master image URL if available
+    const masterImageUrl = result?.master_image_url
+        ? `${BASE_URL}${result.master_image_url}`
+        : null;
 
     // Determine icon based on status color
     let icon: keyof typeof Ionicons.glyphMap = 'help-circle';
@@ -81,8 +86,11 @@ export default function ResultScreen() {
                     {/* Image Quality Warning (if any issues) */}
                     <ImageQualityWarning imageQuality={imageQuality} />
 
-                    {/* User's Scanned Image */}
-                    <VisualEvidence userImageUri={userImageUri} />
+                    {/* Visual Comparison - User's Image vs Master Reference */}
+                    <VisualEvidence
+                        userImageUri={userImageUri}
+                        masterImageUrl={masterImageUrl}
+                    />
 
                     {/* Forensic Analysis Scores */}
                     <ResultDataGrid data={forensicData} color={color} />

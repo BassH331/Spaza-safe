@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import { authenticatedFetch } from './client';
 
 // Configuration
-export const BASE_URL = 'http://192.168.8.195:8000';
+export const BASE_URL = 'https://liftable-milly-actinally.ngrok-free.dev';
 const API_URL = `${BASE_URL}/verify`;
 const TIMEOUT_MS = 15000;
 
@@ -34,10 +34,11 @@ export interface ImageQualityInfo {
 
 export interface VerificationResponse {
     request_id: string;
-    status: string;
+    status: 'completed' | 'not_found' | 'index_missing' | 'ERROR';
     ui: UIAdvice;
-    data?: ForensicData;
-    image_quality?: ImageQualityInfo;
+    data?: ForensicData | null;
+    image_quality?: ImageQualityInfo | null;
+    master_image_url?: string | null;  // NEW: Path to reference image (prepend BASE_URL)
     timestamp: string;
 }
 

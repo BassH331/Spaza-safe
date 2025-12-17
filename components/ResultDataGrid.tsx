@@ -5,7 +5,7 @@ import { COLORS, GLASS_STYLES } from '../constants/Theme';
 import { ForensicData } from '../api/spazaBrain';
 
 interface ResultDataGridProps {
-    data?: ForensicData;
+    data?: ForensicData | null;
     color: string;
 }
 

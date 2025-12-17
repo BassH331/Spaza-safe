@@ -5,7 +5,7 @@ import { COLORS, GLASS_STYLES } from '../constants/Theme';
 import { ImageQualityInfo } from '../api/spazaBrain';
 
 interface ImageQualityWarningProps {
-    imageQuality?: ImageQualityInfo;
+    imageQuality?: ImageQualityInfo | null;
 }
 
 export default function ImageQualityWarning({ imageQuality }: ImageQualityWarningProps) {
