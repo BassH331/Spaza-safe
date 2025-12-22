@@ -17,11 +17,30 @@ export interface UIAdvice {
     steps: string[];
 }
 
-export interface ForensicData {
+export interface Scores {
     structure: number;
     geometry: number;
     color: number;
+}
+
+export type AssessmentLevel = 'strong' | 'moderate' | 'weak';
+
+export interface Analysis {
+    structure_assessment: AssessmentLevel;
+    geometry_assessment: AssessmentLevel;
+    color_assessment: AssessmentLevel;
+    flags: string[];
+}
+
+export interface ForensicData {
     confidence: number;
+    // New nested format
+    scores?: Scores;
+    analysis?: Analysis;
+    // Old flat format (fallback)
+    structure?: number;
+    geometry?: number;
+    color?: number;
 }
 
 export interface ImageQualityInfo {
