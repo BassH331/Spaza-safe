@@ -98,7 +98,7 @@ We're looking for feedback from:
 
 For partnership inquiries, investment opportunities, or feedback:
 
-**[Contact information to be added]**
+**lbass1613@gmail.com or call +27679972425**
 
 ---
 
