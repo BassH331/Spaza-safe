@@ -8,18 +8,22 @@ import {
     ActivityIndicator,
     KeyboardAvoidingView,
     Platform,
-    Alert
+    Alert,
+    Image,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../context/AuthContext';
 import { COLORS } from '../constants/Theme';
 
 export default function LoginScreen() {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const { login, isLoading } = useAuth();
+    const insets = useSafeAreaInsets();
 
     const handleLogin = async () => {
         if (!username || !password) {
@@ -41,23 +45,36 @@ export default function LoginScreen() {
         >
             <StatusBar style="light" />
 
-            <View style={styles.content}>
+            {/* Background gradient */}
+            <LinearGradient
+                colors={['rgba(6, 182, 212, 0.1)', 'transparent', 'rgba(168, 85, 247, 0.05)']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={StyleSheet.absoluteFill}
+            />
+
+            <View style={[styles.content, { paddingTop: insets.top + 40 }]}>
                 {/* Logo / Header */}
                 <View style={styles.header}>
-                    <View style={styles.iconContainer}>
-                        <Ionicons name="shield-checkmark" size={64} color={COLORS.BIO_HAZARD_YELLOW} />
-                    </View>
+                    <LinearGradient
+                        colors={[COLORS.CYBER_CYAN, COLORS.ELECTRIC_BLUE]}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                        style={styles.iconContainer}
+                    >
+                        <Ionicons name="shield-checkmark" size={48} color={COLORS.SURGICAL_WHITE} />
+                    </LinearGradient>
                     <Text style={styles.title}>SPAZA<Text style={styles.titleAccent}>SAFE</Text></Text>
-                    <Text style={styles.subtitle}>SECURE ACCESS TERMINAL</Text>
+                    <Text style={styles.subtitle}>Protect Your Community</Text>
                 </View>
 
                 {/* Form */}
                 <View style={styles.form}>
                     <View style={styles.inputContainer}>
-                        <Ionicons name="person-outline" size={20} color={COLORS.SURGICAL_WHITE} style={styles.inputIcon} />
+                        <Ionicons name="person-outline" size={20} color={COLORS.CYBER_CYAN} style={styles.inputIcon} />
                         <TextInput
                             style={styles.input}
-                            placeholder="OPERATOR ID"
+                            placeholder="Username"
                             placeholderTextColor="rgba(255,255,255,0.4)"
                             value={username}
                             onChangeText={setUsername}
@@ -67,29 +84,50 @@ export default function LoginScreen() {
                     </View>
 
                     <View style={styles.inputContainer}>
-                        <Ionicons name="lock-closed-outline" size={20} color={COLORS.SURGICAL_WHITE} style={styles.inputIcon} />
+                        <Ionicons name="lock-closed-outline" size={20} color={COLORS.CYBER_CYAN} style={styles.inputIcon} />
                         <TextInput
                             style={styles.input}
-                            placeholder="ACCESS CODE"
+                            placeholder="Password"
                             placeholderTextColor="rgba(255,255,255,0.4)"
                             value={password}
                             onChangeText={setPassword}
-                            secureTextEntry
+                            secureTextEntry={!showPassword}
                         />
+                        <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+                            <Ionicons
+                                name={showPassword ? "eye-off-outline" : "eye-outline"}
+                                size={20}
+                                color="rgba(255,255,255,0.5)"
+                            />
+                        </TouchableOpacity>
                     </View>
 
                     <TouchableOpacity
-                        style={styles.button}
                         onPress={handleLogin}
                         disabled={isLoading}
                         activeOpacity={0.8}
                     >
-                        {isLoading ? (
-                            <ActivityIndicator color={COLORS.PITCH_BLACK} />
-                        ) : (
-                            <Text style={styles.buttonText}>INITIATE SESSION</Text>
-                        )}
+                        <LinearGradient
+                            colors={[COLORS.CYBER_CYAN, COLORS.ELECTRIC_BLUE]}
+                            start={{ x: 0, y: 0 }}
+                            end={{ x: 1, y: 0 }}
+                            style={styles.button}
+                        >
+                            {isLoading ? (
+                                <ActivityIndicator color={COLORS.SURGICAL_WHITE} />
+                            ) : (
+                                <>
+                                    <Text style={styles.buttonText}>Sign In</Text>
+                                    <Ionicons name="arrow-forward" size={20} color={COLORS.SURGICAL_WHITE} />
+                                </>
+                            )}
+                        </LinearGradient>
                     </TouchableOpacity>
+                </View>
+
+                {/* Footer */}
+                <View style={styles.footer}>
+                    <Text style={styles.footerText}>Powered by V3X Technology</Text>
                 </View>
             </View>
         </KeyboardAvoidingView>
@@ -103,39 +141,39 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        justifyContent: 'center',
         padding: 24,
+        justifyContent: 'space-between',
     },
     header: {
         alignItems: 'center',
-        marginBottom: 48,
+        marginTop: 40,
     },
     iconContainer: {
         width: 100,
         height: 100,
-        borderRadius: 50,
-        backgroundColor: 'rgba(250, 204, 21, 0.1)',
+        borderRadius: 28,
         justifyContent: 'center',
         alignItems: 'center',
         marginBottom: 24,
-        borderWidth: 1,
-        borderColor: 'rgba(250, 204, 21, 0.3)',
+        shadowColor: COLORS.CYBER_CYAN,
+        shadowOffset: { width: 0, height: 8 },
+        shadowOpacity: 0.4,
+        shadowRadius: 20,
+        elevation: 10,
     },
     title: {
-        fontSize: 32,
+        fontSize: 36,
         fontWeight: '900',
         color: COLORS.SURGICAL_WHITE,
-        letterSpacing: 2,
+        letterSpacing: 3,
     },
     titleAccent: {
-        color: COLORS.BIO_HAZARD_YELLOW,
+        color: COLORS.CYBER_CYAN,
     },
     subtitle: {
-        fontSize: 12,
-        color: 'rgba(255,255,255,0.5)',
-        letterSpacing: 3,
+        fontSize: 14,
+        color: 'rgba(255,255,255,0.6)',
         marginTop: 8,
-        fontWeight: 'bold',
     },
     form: {
         gap: 16,
@@ -144,39 +182,46 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: 'rgba(255,255,255,0.05)',
-        borderRadius: 12,
+        borderRadius: 16,
         borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.1)',
-        height: 56,
-        paddingHorizontal: 16,
+        borderColor: 'rgba(6, 182, 212, 0.2)',
+        height: 58,
+        paddingHorizontal: 18,
     },
     inputIcon: {
-        marginRight: 12,
+        marginRight: 14,
     },
     input: {
         flex: 1,
         color: COLORS.SURGICAL_WHITE,
         fontSize: 16,
-        fontWeight: '600',
-        letterSpacing: 1,
     },
     button: {
-        backgroundColor: COLORS.BIO_HAZARD_YELLOW,
-        height: 56,
-        borderRadius: 12,
+        height: 58,
+        borderRadius: 16,
+        flexDirection: 'row',
         justifyContent: 'center',
         alignItems: 'center',
-        marginTop: 16,
-        shadowColor: COLORS.BIO_HAZARD_YELLOW,
+        gap: 8,
+        marginTop: 8,
+        shadowColor: COLORS.CYBER_CYAN,
         shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
+        shadowOpacity: 0.4,
         shadowRadius: 12,
         elevation: 8,
     },
     buttonText: {
-        color: COLORS.PITCH_BLACK,
-        fontSize: 16,
-        fontWeight: '900',
-        letterSpacing: 1,
+        color: COLORS.SURGICAL_WHITE,
+        fontSize: 18,
+        fontWeight: '700',
+    },
+    footer: {
+        alignItems: 'center',
+        paddingBottom: 20,
+    },
+    footerText: {
+        color: 'rgba(255, 255, 255, 0.3)',
+        fontSize: 12,
     },
 });
+

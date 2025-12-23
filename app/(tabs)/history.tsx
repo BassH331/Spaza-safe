@@ -1,67 +1,120 @@
-import { View, Text, StyleSheet, ScrollView, SafeAreaView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS } from '../../constants/Theme';
-import UpdateChecker from '../../components/UpdateChecker';
 
 export default function HistoryScreen() {
+    const insets = useSafeAreaInsets();
+
     return (
-        <SafeAreaView style={styles.container}>
-            <ScrollView contentContainerStyle={styles.content}>
-                {/* Header */}
-                <Text style={styles.title}>SCAN HISTORY</Text>
-                <Text style={styles.subtext}>No recent scans found.</Text>
+        <View style={[styles.container, { paddingTop: insets.top }]}>
+            {/* Header */}
+            <View style={styles.header}>
+                <Text style={styles.headerTitle}>Scan History</Text>
+                <Text style={styles.headerSubtitle}>Your recent product scans</Text>
+            </View>
 
-                {/* Spacer */}
-                <View style={styles.spacer} />
+            <ScrollView
+                style={styles.scrollView}
+                contentContainerStyle={[styles.scrollContent, { paddingBottom: 120 }]}
+                showsVerticalScrollIndicator={false}
+            >
+                {/* Empty State */}
+                <View style={styles.emptyState}>
+                    <View style={styles.emptyIconContainer}>
+                        <Ionicons name="scan-outline" size={48} color={COLORS.CYBER_CYAN} />
+                    </View>
+                    <Text style={styles.emptyTitle}>No Scans Yet</Text>
+                    <Text style={styles.emptyText}>
+                        Start scanning products to build your history.{'\n'}
+                        Tap the scan button to begin.
+                    </Text>
+                </View>
 
-                {/* App Settings Section */}
-                <View style={styles.settingsSection}>
-                    <Text style={styles.sectionTitle}>APP SETTINGS</Text>
-
-                    {/* Update Checker Button */}
-                    <UpdateChecker />
+                {/* Placeholder for future scan items */}
+                <View style={styles.hintCard}>
+                    <Ionicons name="bulb-outline" size={20} color={COLORS.SUNSET_ORANGE} />
+                    <Text style={styles.hintText}>
+                        Scan results will appear here so you can review past verifications.
+                    </Text>
                 </View>
             </ScrollView>
-        </SafeAreaView>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: COLORS.DEEP_MATTE_CHARCOAL,
+        backgroundColor: COLORS.PITCH_BLACK,
     },
-    content: {
-        flexGrow: 1,
-        padding: 24,
-        paddingTop: 60,
+    header: {
+        paddingHorizontal: 20,
+        paddingVertical: 16,
+        borderBottomWidth: 1,
+        borderBottomColor: COLORS.GLASS_BORDER,
     },
-    title: {
+    headerTitle: {
         color: COLORS.SURGICAL_WHITE,
-        fontSize: 24,
+        fontSize: 32,
         fontWeight: 'bold',
-        letterSpacing: 2,
-        textAlign: 'center',
     },
-    subtext: {
-        color: 'rgba(255,255,255,0.5)',
-        marginTop: 10,
-        textAlign: 'center',
+    headerSubtitle: {
+        color: 'rgba(255, 255, 255, 0.5)',
+        fontSize: 14,
+        marginTop: 4,
     },
-    spacer: {
+    scrollView: {
         flex: 1,
-        minHeight: 100,
     },
-    settingsSection: {
-        paddingTop: 24,
-        borderTopWidth: 1,
-        borderTopColor: 'rgba(255,255,255,0.1)',
+    scrollContent: {
+        padding: 20,
+        flexGrow: 1,
     },
-    sectionTitle: {
-        color: 'rgba(255,255,255,0.4)',
-        fontSize: 12,
-        fontWeight: 'bold',
-        letterSpacing: 1.5,
+    emptyState: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingVertical: 60,
+    },
+    emptyIconContainer: {
+        width: 100,
+        height: 100,
+        borderRadius: 50,
+        backgroundColor: 'rgba(6, 182, 212, 0.1)',
+        borderWidth: 1,
+        borderColor: 'rgba(6, 182, 212, 0.2)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 24,
+    },
+    emptyTitle: {
+        color: COLORS.SURGICAL_WHITE,
+        fontSize: 20,
+        fontWeight: '600',
+        marginBottom: 8,
+    },
+    emptyText: {
+        color: 'rgba(255, 255, 255, 0.5)',
+        fontSize: 14,
         textAlign: 'center',
-        marginBottom: 16,
+        lineHeight: 22,
+    },
+    hintCard: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: 'rgba(249, 115, 22, 0.1)',
+        borderRadius: 12,
+        padding: 16,
+        borderWidth: 1,
+        borderColor: 'rgba(249, 115, 22, 0.2)',
+        gap: 12,
+    },
+    hintText: {
+        flex: 1,
+        color: 'rgba(255, 255, 255, 0.7)',
+        fontSize: 13,
+        lineHeight: 20,
     },
 });
+

@@ -1,8 +1,9 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../../constants/Theme';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Platform, Text } from 'react-native';
 import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
 
 export default function TabLayout() {
     return (
@@ -11,43 +12,66 @@ export default function TabLayout() {
                 headerShown: false,
                 tabBarStyle: {
                     position: 'absolute',
-                    bottom: 20,
-                    left: 20,
-                    right: 20,
+                    bottom: Platform.OS === 'ios' ? 24 : 16,
+                    left: 16,
+                    right: 16,
                     height: 70,
-                    borderRadius: 35,
+                    borderRadius: 20,
                     backgroundColor: 'transparent',
                     borderTopWidth: 0,
                     elevation: 0,
+                    shadowColor: COLORS.CYBER_CYAN,
+                    shadowOffset: { width: 0, height: 4 },
+                    shadowOpacity: 0.2,
+                    shadowRadius: 16,
                 },
                 tabBarBackground: () => (
                     <View style={styles.tabBackground}>
-                        <BlurView intensity={30} tint="dark" style={StyleSheet.absoluteFill} />
+                        <BlurView intensity={50} tint="dark" style={StyleSheet.absoluteFill} />
                     </View>
                 ),
-                tabBarActiveTintColor: COLORS.BIO_HAZARD_YELLOW,
+                tabBarActiveTintColor: COLORS.CYBER_CYAN,
                 tabBarInactiveTintColor: 'rgba(255,255,255,0.4)',
-                tabBarShowLabel: false,
+                tabBarShowLabel: true,
+                tabBarLabelStyle: {
+                    fontSize: 11,
+                    fontWeight: '600',
+                    marginBottom: Platform.OS === 'ios' ? 0 : 8,
+                },
+                tabBarItemStyle: {
+                    paddingTop: 8,
+                },
             }}
         >
             <Tabs.Screen
                 name="history"
                 options={{
-                    tabBarIcon: ({ color, size }) => <Ionicons name="time-outline" size={28} color={color} style={{ bottom: -14 }} />,
+                    title: 'History',
+                    tabBarIcon: ({ color, focused }) => (
+                        <Ionicons name={focused ? "time" : "time-outline"} size={22} color={color} />
+                    ),
                 }}
             />
             <Tabs.Screen
                 name="index"
                 options={{
-                    href: null, // Hidden, just redirects
+                    href: null,
                 }}
             />
             <Tabs.Screen
                 name="scan"
                 options={{
+                    title: '',
                     tabBarIcon: ({ focused }) => (
-                        <View style={[styles.scanButton, focused && styles.scanButtonFocused]}>
-                            <Ionicons name="scan-outline" size={32} color={COLORS.PITCH_BLACK} />
+                        <View style={styles.scanButtonWrapper}>
+                            <LinearGradient
+                                colors={focused ? [COLORS.CYBER_CYAN, COLORS.ELECTRIC_BLUE] : ['#FFFFFF', '#E8E8E8']}
+                                start={{ x: 0, y: 0 }}
+                                end={{ x: 1, y: 1 }}
+                                style={styles.scanButton}
+                            >
+                                <Ionicons name="scan" size={26} color={focused ? COLORS.SURGICAL_WHITE : COLORS.PITCH_BLACK} />
+                            </LinearGradient>
                         </View>
                     ),
                 }}
@@ -55,9 +79,24 @@ export default function TabLayout() {
             <Tabs.Screen
                 name="map"
                 options={{
-                    tabBarIcon: ({ color, size }) => <Ionicons name="map-outline" size={28} color={color} style={{ bottom: -14 }} />,
+                    title: 'Map',
+                    tabBarIcon: ({ color, focused }) => (
+                        <Ionicons name={focused ? "map" : "map-outline"} size={22} color={color} />
+                    ),
                 }}
             />
+            <Tabs.Screen
+                name="settings"
+                options={{
+                    title: 'Settings',
+                    tabBarIcon: ({ color, focused }) => (
+                        <Ionicons name={focused ? "cog" : "cog-outline"} size={22} color={color} />
+                    ),
+                }}
+            />
+            {/* Hidden screens */}
+            <Tabs.Screen name="about" options={{ href: null }} />
+            <Tabs.Screen name="privacy" options={{ href: null }} />
         </Tabs>
     );
 }
@@ -65,27 +104,29 @@ export default function TabLayout() {
 const styles = StyleSheet.create({
     tabBackground: {
         flex: 1,
-        borderRadius: 35,
+        borderRadius: 20,
         overflow: 'hidden',
-        backgroundColor: 'rgba(0,0,0,0.5)',
+        backgroundColor: 'rgba(0, 0, 0, 0.85)',
         borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.1)',
+        borderColor: 'rgba(6, 182, 212, 0.15)',
+    },
+    scanButtonWrapper: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: -20,
     },
     scanButton: {
-        width: 60,
-        height: 60,
-        borderRadius: 30,
-        backgroundColor: COLORS.SURGICAL_WHITE,
+        width: 54,
+        height: 54,
+        borderRadius: 27,
         justifyContent: 'center',
         alignItems: 'center',
-        marginBottom: -10, // Float up
-        shadowColor: COLORS.SURGICAL_WHITE,
-        shadowOffset: { width: 0, height: 0 },
-        shadowOpacity: 0.3,
+        shadowColor: COLORS.CYBER_CYAN,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.35,
         shadowRadius: 10,
-    },
-    scanButtonFocused: {
-        backgroundColor: COLORS.BIO_HAZARD_YELLOW,
-        shadowColor: COLORS.BIO_HAZARD_YELLOW,
+        elevation: 8,
     },
 });
+
+

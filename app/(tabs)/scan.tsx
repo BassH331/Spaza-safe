@@ -25,6 +25,7 @@ import Animated, {
 
 import ScanControls from '../../components/ScanControls';
 import ScanStatus from '../../components/ScanStatus';
+import SafetyBanner from '../../components/SafetyBanner';
 
 // --- Constants & Config ---
 const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -51,6 +52,7 @@ export default function ScanVerifyScreen() {
     const [scanState, setScanState] = useState<ScanState>('BARCODE_MODE');
     const [flashMode, setFlashMode] = useState<'off' | 'on'>('off');
     const [scannedBarcode, setScannedBarcode] = useState<string | null>(null);
+    const [showSafetyBanner, setShowSafetyBanner] = useState(true);
     const cameraRef = useRef<any>(null);
 
     // --- Animation Values ---
@@ -207,6 +209,11 @@ export default function ScanVerifyScreen() {
             {/* UI Overlay Layer */}
             <SafeAreaView style={styles.uiLayer}>
 
+                {/* Safety Banner (shown once per session) */}
+                {showSafetyBanner && scanState === 'BARCODE_MODE' && (
+                    <SafetyBanner onDismiss={() => setShowSafetyBanner(false)} />
+                )}
+
                 {/* Top Controls */}
                 <ScanControls
                     flashMode={flashMode}
@@ -233,6 +240,7 @@ export default function ScanVerifyScreen() {
                 <ScanStatus
                     scanState={scanState}
                     onCapture={handleCapture}
+                    scannedBarcode={scannedBarcode}
                 />
 
             </SafeAreaView>
