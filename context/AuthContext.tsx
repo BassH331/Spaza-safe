@@ -1,10 +1,13 @@
 import React, { createContext, useState, useEffect, useContext, ReactNode } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { BASE_URL } from '../api/spazaBrain';
+import { loginOffline } from '../api/offlineAuth';
+import { isOnline } from '../api/networkMonitor';
 
 interface AuthContextType {
     isLoading: boolean;
     userToken: string | null;
+    isOfflineSession: boolean;
     login: (username: string, password: string) => Promise<void>;
     logout: () => Promise<void>;
 }
@@ -14,32 +17,52 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [isLoading, setIsLoading] = useState(true);
     const [userToken, setUserToken] = useState<string | null>(null);
+    const [isOfflineSession, setIsOfflineSession] = useState(false);
 
     const login = async (username: string, password: string) => {
         setIsLoading(true);
         try {
-            const response = await fetch(`${BASE_URL}/auth/login`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    username,
-                    password,
-                }),
-            });
+            // Try online login first
+            if (isOnline()) {
+                try {
+                    const response = await fetch(`${BASE_URL}/auth/user-login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password }),
+                    });
 
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.detail || 'Login failed');
+                    const responseText = await response.text();
+                    let data;
+                    try {
+                        data = JSON.parse(responseText);
+                    } catch {
+                        throw new Error('Server unavailable');
+                    }
+
+                    if (response.ok && data.access_token) {
+                        setUserToken(data.access_token);
+                        setIsOfflineSession(false);
+                        await SecureStore.setItemAsync('userToken', data.access_token);
+                        console.log('[Auth] Online login successful');
+                        return;
+                    }
+                    throw new Error(data.detail || 'Login failed');
+                } catch (error: any) {
+                    console.log('[Auth] Online login failed, trying offline:', error.message);
+                    // Fall through to offline login
+                }
             }
 
-            const data = await response.json();
-            const token = data.access_token;
+            // Offline login (or fallback)
+            const offlineResult = await loginOffline(username, password);
 
-            if (token) {
-                setUserToken(token);
-                await SecureStore.setItemAsync('userToken', token);
+            if (offlineResult.success && offlineResult.token) {
+                setUserToken(offlineResult.token);
+                setIsOfflineSession(true);
+                await SecureStore.setItemAsync('userToken', offlineResult.token);
+                console.log('[Auth] Offline login successful');
+            } else {
+                throw new Error(offlineResult.message || 'Login failed');
             }
         } catch (e) {
             console.error("Login error:", e);
@@ -79,7 +102,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }, []);
 
     return (
-        <AuthContext.Provider value={{ isLoading, userToken, login, logout }}>
+        <AuthContext.Provider value={{ isLoading, userToken, isOfflineSession, login, logout }}>
             {children}
         </AuthContext.Provider>
     );

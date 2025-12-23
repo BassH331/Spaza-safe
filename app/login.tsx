@@ -15,6 +15,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { useAuth } from '../context/AuthContext';
 import { COLORS } from '../constants/Theme';
 
@@ -24,6 +25,7 @@ export default function LoginScreen() {
     const [showPassword, setShowPassword] = useState(false);
     const { login, isLoading } = useAuth();
     const insets = useSafeAreaInsets();
+    const router = useRouter();
 
     const handleLogin = async () => {
         if (!username || !password) {
@@ -125,6 +127,16 @@ export default function LoginScreen() {
                     </TouchableOpacity>
                 </View>
 
+                {/* Signup Link */}
+                <TouchableOpacity
+                    style={styles.signupLink}
+                    onPress={() => router.push('/signup')}
+                >
+                    <Text style={styles.signupLinkText}>
+                        Don't have an account? <Text style={styles.signupLinkAccent}>Sign Up</Text>
+                    </Text>
+                </TouchableOpacity>
+
                 {/* Footer */}
                 <View style={styles.footer}>
                     <Text style={styles.footerText}>Powered by V3X Labs</Text>
@@ -222,6 +234,18 @@ const styles = StyleSheet.create({
     footerText: {
         color: 'rgba(255, 255, 255, 0.3)',
         fontSize: 12,
+    },
+    signupLink: {
+        alignItems: 'center',
+        marginTop: 20,
+    },
+    signupLinkText: {
+        color: 'rgba(255,255,255,0.6)',
+        fontSize: 14,
+    },
+    signupLinkAccent: {
+        color: COLORS.CYBER_CYAN,
+        fontWeight: '600',
     },
 });
 

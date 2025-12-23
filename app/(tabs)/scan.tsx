@@ -9,7 +9,7 @@ import {
     SafeAreaView,
     Alert,
 } from 'react-native';
-import { verifyProduct } from '../../api/spazaBrain';
+import { verifyProduct, VerificationResponse } from '../../api/spazaBrain';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as Haptics from 'expo-haptics';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -22,6 +22,11 @@ import Animated, {
     Easing,
     interpolate,
 } from 'react-native-reanimated';
+
+// Offline verification imports
+import { isOnline } from '../../api/networkMonitor';
+import { verifyOffline, getNotCachedResponse } from '../../api/offlineVerification';
+import { cacheProduct, saveVerification } from '../../api/offlineStore';
 
 import ScanControls from '../../components/ScanControls';
 import ScanStatus from '../../components/ScanStatus';
@@ -134,22 +139,113 @@ export default function ScanVerifyScreen() {
 
             console.log('Verifying product...', scannedBarcode);
 
-            // Call API
-            const result = await verifyProduct(scannedBarcode, photo.uri);
+            let result: VerificationResponse;
+            let isOfflineResult = false;
+
+            // Check network status
+            if (isOnline()) {
+                // ONLINE: Try full API verification
+                console.log('[Scan] Online mode - using API verification');
+                result = await verifyProduct(scannedBarcode, photo.uri);
+
+                // If API failed (server down, error, etc), fallback to offline
+                if (result.status === 'ERROR') {
+                    console.log('[Scan] API returned ERROR status, trying offline fallback for:', scannedBarcode);
+                    try {
+                        const offlineResult = await verifyOffline(scannedBarcode);
+                        console.log('[Scan] Offline verification result:', offlineResult ? 'Found!' : 'Not found');
+                        if (offlineResult) {
+                            result = offlineResult.response;
+                            isOfflineResult = true;
+                            console.log('[Scan] ✅ Using offline result:', result.ui?.title);
+                            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+                        } else {
+                            console.log('[Scan] ⚠️ Product not in local cache, showing API error');
+                        }
+                    } catch (offlineError) {
+                        console.error('[Scan] ❌ Offline verification failed:', offlineError);
+                    }
+                } else if (result.status === 'completed' && result.data) {
+                    // Cache product for future offline use
+                    try {
+                        await cacheProduct({
+                            barcode: scannedBarcode,
+                            product_name: result.ui?.title?.replace(/[^\w\s]/g, '').trim() || 'Unknown',
+                            source: 'cache'
+                        });
+                        console.log('[Scan] Product cached for offline use');
+                    } catch (cacheError) {
+                        console.warn('[Scan] Failed to cache product:', cacheError);
+                    }
+                }
+            } else {
+                // OFFLINE: Try local verification
+                console.log('[Scan] Offline mode - checking local cache');
+                const offlineResult = await verifyOffline(scannedBarcode);
+
+                if (offlineResult) {
+                    // Product found in cache
+                    result = offlineResult.response;
+                    isOfflineResult = true;
+                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+                } else {
+                    // Product not in cache - tell user to go online
+                    result = getNotCachedResponse(scannedBarcode);
+                    isOfflineResult = true;
+                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+                }
+            }
+
+            // Save verification to local database for history
+            try {
+                const generateId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+                await saveVerification({
+                    id: generateId(),
+                    barcode: scannedBarcode,
+                    product_name: result.ui?.title?.replace(/[^\w\s]/g, '').trim(),
+                    confidence: (result.data?.scores as any)?.overall ?? (result.data?.scores?.structure ?? 0.5),
+                    verdict: result.status === 'completed' ? 'verified' : 'unknown',
+                    scanned_at: Date.now(),
+                    synced: false,
+                    is_offline: isOfflineResult,
+                });
+                console.log('[Scan] Verification saved to local DB');
+            } catch (saveError) {
+                console.warn('[Scan] Failed to save verification:', saveError);
+            }
 
             // Navigate to Result
             router.push({
                 pathname: '/result',
                 params: {
                     result: JSON.stringify(result),
-                    userImageUri: photo.uri
+                    userImageUri: photo.uri,
+                    isOffline: isOfflineResult ? 'true' : 'false'
                 }
             });
 
             // State reset is now handled by useFocusEffect
         } catch (error) {
             console.error("Capture/Verify Error:", error);
-            Alert.alert("Error", "Something went wrong during verification.");
+
+            // If online verification failed, try offline as fallback
+            if (scannedBarcode) {
+                console.log('[Scan] API failed, trying offline fallback');
+                const offlineResult = await verifyOffline(scannedBarcode);
+                if (offlineResult) {
+                    router.push({
+                        pathname: '/result',
+                        params: {
+                            result: JSON.stringify(offlineResult.response),
+                            userImageUri: '',
+                            isOffline: 'true'
+                        }
+                    });
+                    return;
+                }
+            }
+
+            Alert.alert("Error", "Verification failed. Please check your connection and try again.");
             setScanState('PRODUCT_MODE');
         }
     };
