@@ -4,9 +4,9 @@ import {
     Text,
     StyleSheet,
     TouchableOpacity,
-    Animated,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS } from '../constants/Theme';
 
 interface SafetyBannerProps {
@@ -15,6 +15,7 @@ interface SafetyBannerProps {
 
 export default function SafetyBanner({ onDismiss }: SafetyBannerProps) {
     const [visible, setVisible] = useState(true);
+    const insets = useSafeAreaInsets();
 
     const handleDismiss = () => {
         setVisible(false);
@@ -26,7 +27,7 @@ export default function SafetyBanner({ onDismiss }: SafetyBannerProps) {
     }
 
     return (
-        <View style={styles.container}>
+        <View style={[styles.container, { marginTop: insets.top + 8 }]}>
             <View style={styles.iconContainer}>
                 <Ionicons name="information-circle" size={24} color={COLORS.PITCH_BLACK} />
             </View>
