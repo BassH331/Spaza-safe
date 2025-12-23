@@ -127,7 +127,7 @@ export default function LoginScreen() {
 
                 {/* Footer */}
                 <View style={styles.footer}>
-                    <Text style={styles.footerText}>Powered by V3X Technology</Text>
+                    <Text style={styles.footerText}>Powered by V3X Labs</Text>
                 </View>
             </View>
         </KeyboardAvoidingView>

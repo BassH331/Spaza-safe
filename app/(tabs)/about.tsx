@@ -19,7 +19,7 @@ export default function AboutScreen() {
         <View style={[styles.container, { paddingTop: insets.top }]}>
             {/* Header */}
             <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+                <TouchableOpacity onPress={() => router.replace('/settings' as any)} style={styles.backButton}>
                     <Ionicons name="chevron-back" size={28} color={COLORS.SURGICAL_WHITE} />
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>About</Text>
@@ -111,7 +111,7 @@ export default function AboutScreen() {
                 {/* Credits */}
                 <View style={styles.credits}>
                     <Text style={styles.creditsText}>Built with ❤️ in South Africa</Text>
-                    <Text style={styles.copyright}>© 2024 V3X Tech</Text>
+                    <Text style={styles.copyright}>© 2024 V3X Labs</Text>
                 </View>
             </ScrollView>
         </View>

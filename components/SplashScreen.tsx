@@ -94,7 +94,7 @@ export default function SplashScreen({ onFinish }: SplashScreenProps) {
             </Animated.Text>
 
             <Animated.Text style={[styles.v3xText, subtitleAnimatedStyle]}>
-                V3X TECHNOLOGY
+                V3X LABS
             </Animated.Text>
         </View>
     );

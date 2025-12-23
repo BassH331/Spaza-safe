@@ -19,7 +19,7 @@ export default function PrivacyPolicyScreen() {
         <View style={[styles.container, { paddingTop: insets.top }]}>
             {/* Header */}
             <View style={styles.header}>
-                <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+                <TouchableOpacity onPress={() => router.replace('/settings' as any)} style={styles.backButton}>
                     <Ionicons name="chevron-back" size={28} color={COLORS.SURGICAL_WHITE} />
                 </TouchableOpacity>
                 <Text style={styles.headerTitle}>Privacy Policy</Text>
@@ -123,7 +123,7 @@ export default function PrivacyPolicyScreen() {
                 {/* Contact */}
                 <View style={styles.contactSection}>
                     <Text style={styles.sectionTitle}>CONTACT</Text>
-                    <Text style={styles.contactText}>V3X Tech</Text>
+                    <Text style={styles.contactText}>V3X Labs</Text>
                     <Text style={styles.contactEmail}>support@spazasafe.co.za</Text>
                     <Text style={styles.contactLocation}>South Africa</Text>
                 </View>

@@ -113,7 +113,7 @@ export default function SettingsScreen() {
                 {/* Version */}
                 <View style={styles.versionSection}>
                     <Text style={styles.versionText}>SpazaSafe v1.0</Text>
-                    <Text style={styles.copyrightText}>© 2024 V3X Tech</Text>
+                    <Text style={styles.copyrightText}>© 2024 V3X Labs</Text>
                 </View>
             </ScrollView>
         </View>
