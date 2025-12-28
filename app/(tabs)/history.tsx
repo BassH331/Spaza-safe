@@ -6,34 +6,18 @@ import { useFocusEffect } from 'expo-router';
 import { COLORS } from '../../constants/Theme';
 import * as offlineStore from '../../api/offlineStore';
 
-interface VerificationItem {
-    id: string;
-    barcode: string;
-    product_name: string | null;
-    confidence: number;
-    verdict: string;
-    scanned_at: number;
-    synced: boolean;
-    is_offline: boolean;
-}
+import { LocalVerification } from '../../api/offlineStore';
 
 export default function HistoryScreen() {
     const insets = useSafeAreaInsets();
-    const [verifications, setVerifications] = useState<VerificationItem[]>([]);
+    const [verifications, setVerifications] = useState<LocalVerification[]>([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
 
     const loadVerifications = async () => {
         try {
-            const db = await (await import('expo-sqlite')).openDatabaseAsync('spazasafe.db');
-            const results = await db.getAllAsync<VerificationItem>(
-                'SELECT * FROM verifications ORDER BY scanned_at DESC LIMIT 50'
-            );
-            setVerifications(results.map(v => ({
-                ...v,
-                synced: Boolean(v.synced),
-                is_offline: Boolean(v.is_offline)
-            })));
+            const results = await offlineStore.getAllVerifications();
+            setVerifications(results);
         } catch (error) {
             console.error('[History] Failed to load:', error);
         } finally {

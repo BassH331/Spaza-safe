@@ -1,0 +1,156 @@
+{
+    "version": "1.0.0",
+    "product_count": 30,
+    "products": [
+        {
+            "barcode": "5449000000439",
+            "name": "Coca-Cola",
+            "hash": "ffff818783818081|be91e1c1e432323f"
+        },
+        {
+            "barcode": "5449000234643",
+            "name": "Sprite",
+            "hash": "2e3e6a030f7f3e1e|9569dea03e2748d9"
+        },
+        {
+            "barcode": "6009510806861",
+            "name": "Pepsi",
+            "hash": "ffffffc180818080|ff80d52b582f80d5"
+        },
+        {
+            "barcode": "6001048001640",
+            "name": "Appletiser",
+            "hash": "0004fcfe3c04c0e0|d296692de5c0d3d8"
+        },
+        {
+            "barcode": "6001001525251",
+            "name": "Buttermilk rusks",
+            "hash": "0060ffffff7f1e00|80ea3fc1269cb9b6"
+        },
+        {
+            "barcode": "6001021020002",
+            "name": "Iodated table salt",
+            "hash": "ffe3ffff141c1800|cee5791e21989a9a"
+        },
+        {
+            "barcode": "6001038071554",
+            "name": "Aromat Original",
+            "hash": "606060f0f1e0fcf9|ea00b53f8c17255f"
+        },
+        {
+            "barcode": "6001052001018",
+            "name": "Bokomo Weet-bix",
+            "hash": "dfdf07032b0d0700|b5a598d85b264ace"
+        },
+        {
+            "barcode": "6001056412810",
+            "name": "Romany creams",
+            "hash": "fffefce8f0c00000|d093aa8c8f8f8ac7"
+        },
+        {
+            "barcode": "6001056453004",
+            "name": "Marie Biscuits",
+            "hash": "ffff030040404049|a19f8fc3cacb1246"
+        },
+        {
+            "barcode": "6001068375004",
+            "name": "Nesquik",
+            "hash": "dfdecfdf0f0f0e00|98f84a976be16383"
+        },
+        {
+            "barcode": "6001068587001",
+            "name": "2 Minute Noodles",
+            "hash": "00787c7e7e7e7601|c0543ec43b3723b7"
+        },
+        {
+            "barcode": "6001068691500",
+            "name": "Smarties",
+            "hash": "6ee0e0e0e0e1e1e1|e7919893988b0f2f"
+        },
+        {
+            "barcode": "6001069033552",
+            "name": "Yum Yum Peanut Butter",
+            "hash": "c3c185f9899f3f81|b960249569c7b6da"
+        },
+        {
+            "barcode": "6001069601898",
+            "name": "Ouma Rusk",
+            "hash": "fefdccc2c2808103|f8da8b55c5545a38"
+        },
+        {
+            "barcode": "6001092500052",
+            "name": "Mrs Balls Chutney",
+            "hash": "0313192c7eff3e00|9f2d3d957202a98d"
+        },
+        {
+            "barcode": "6001120609870",
+            "name": "Beacon TV Bar",
+            "hash": "f8e0e0e0e0e0d4dc|f2439873ff01eb04"
+        },
+        {
+            "barcode": "6001205051778",
+            "name": "Super maize meal",
+            "hash": "003cfffffff47000|8e9f426a7de136c0"
+        },
+        {
+            "barcode": "6001299020063",
+            "name": "Clover Milk",
+            "hash": "00383c7c3c3c3c18|cb656638319366c7"
+        },
+        {
+            "barcode": "6001306000514",
+            "name": "Corn Flakes",
+            "hash": "3e7e7e7e7e5e7c00|91956b906ec63b4b"
+        },
+        {
+            "barcode": "6003326000284",
+            "name": "Castle Lager",
+            "hash": "fff78381b1e1b081|afa4b4d23b3b3092"
+        },
+        {
+            "barcode": "6003326001168",
+            "name": "Black Label",
+            "hash": "f83c3efffc820000|dfc72170e28d344b"
+        },
+        {
+            "barcode": "6005044000379",
+            "name": "Baked Beans",
+            "hash": "031b19033f3f1f39|8b2d55a02f326f5c"
+        },
+        {
+            "barcode": "6009522300456",
+            "name": "Black Cat Peanut Butter",
+            "hash": "e7c3f0f0e0e080c3|e7b0b047964bd299"
+        },
+        {
+            "barcode": "6009522302979",
+            "name": "Koo Tomato Paste",
+            "hash": "ff7f1e0603030207|95d2db6b6974a504"
+        },
+        {
+            "barcode": "6009679326071",
+            "name": "Future Life",
+            "hash": "14007c7e7e3e7c7c|d43b293dc4d2d28b"
+        },
+        {
+            "barcode": "6009510802924",
+            "name": "Simba Peanuts",
+            "hash": "ff1f018181010507|aac785d7f7d080c8"
+        },
+        {
+            "barcode": "6001115001337",
+            "name": "Lucky Star Tuna",
+            "hash": "c1e0fc7ef080c1ff|f500aa6b85116efe"
+        },
+        {
+            "barcode": "6001108028044",
+            "name": "Savanna Dry",
+            "hash": "2f3f0f7f7f1c1800|89a77dc6e27872a0"
+        },
+        {
+            "barcode": "6001299000270",
+            "name": "Fresh Milk",
+            "hash": "007e7f7f0f0b7f0c|9556423b3aa46cbd"
+        }
+    ]
+}

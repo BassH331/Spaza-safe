@@ -350,6 +350,19 @@ export async function getPendingVerifications(): Promise<LocalVerification[]> {
     }));
 }
 
+export async function getAllVerifications(limit: number = 50): Promise<LocalVerification[]> {
+    const db = getDb();
+    const results = await db.getAllAsync<LocalVerification>(
+        `SELECT * FROM verifications ORDER BY scanned_at DESC LIMIT ?`,
+        [limit]
+    );
+    return results.map(v => ({
+        ...v,
+        synced: Boolean(v.synced),
+        is_offline: Boolean(v.is_offline)
+    }));
+}
+
 export async function markVerificationsSynced(ids: string[]): Promise<void> {
     if (ids.length === 0) return;
     const db = getDb();

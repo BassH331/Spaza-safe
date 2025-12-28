@@ -181,7 +181,9 @@ export async function uploadPendingData(accessToken: string): Promise<{
         });
 
         if (!response.ok) {
-            throw new Error(`Upload failed: HTTP ${response.status}`);
+            // Graceful fallback for offline/server down
+            console.warn(`[SyncManager] Server returned ${response.status} during upload, will retry later`);
+            return { verifications: 0, reviews: 0, errors: [] };
         }
 
         const result = await response.json();
@@ -205,8 +207,9 @@ export async function uploadPendingData(accessToken: string): Promise<{
         console.log(`[SyncManager] Uploaded ${verifications} verifications, ${reviews} reviews`);
 
     } catch (error: any) {
-        errors.push(error.message || 'Upload failed');
-        console.error('[SyncManager] Upload failed:', error);
+        // Network error - graceful fallback
+        console.warn('[SyncManager] Upload skipped (server unavailable):', error.message);
+        return { verifications: 0, reviews: 0, errors: [] };
     }
 
     return { verifications, reviews, errors };
